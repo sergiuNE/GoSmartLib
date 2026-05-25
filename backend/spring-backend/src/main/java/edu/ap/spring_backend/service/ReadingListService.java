@@ -91,13 +91,13 @@ public class ReadingListService {
         return readingListRepository.existsByItems_Id(itemId);
     }
 
-    private ReadingListDTO mapToReadingListDTO(ReadingList readingList){
+    private ReadingListDTO mapToReadingListDTO(ReadingList readingList) {
         return new ReadingListDTO(
                 readingList.getId(),
                 readingList.getTitle(),
                 readingList.getDescription(),
-                readingList.getUser().getFirstName(),
-                readingList.getUser().getName(),
+                readingList.getUser().getSmartschoolUsername(),
+                null,
                 readingList.getItems().stream().map(item -> mapToItemDTO(item)).toList()
         );
     }

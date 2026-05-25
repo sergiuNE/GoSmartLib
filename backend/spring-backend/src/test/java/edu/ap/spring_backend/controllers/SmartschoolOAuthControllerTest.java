@@ -80,7 +80,7 @@ class SmartschoolOAuthControllerTest extends BaseControllerTest {
         field.setAccessible(true);
         field.set(controller, mockRestTemplate);
 
-        Mockito.lenient().when(jwtService.generateToken(any())).thenReturn("fake-jwt");
+        Mockito.lenient().when(jwtService.generateToken(any(), anyString(), anyString())).thenReturn("fake-jwt");
     }
 
     private User buildUser(Integer id, String email, Role role) throws Exception {

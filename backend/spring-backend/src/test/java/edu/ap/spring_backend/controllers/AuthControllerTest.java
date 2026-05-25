@@ -16,6 +16,8 @@ import java.util.Map;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
 class AuthControllerTest {
@@ -33,7 +35,6 @@ class AuthControllerTest {
 
     private User mockUser(String name, String email, Role role) {
         User user = mock(User.class);
-        when(user.getName()).thenReturn(name);
         when(user.getEmail()).thenReturn(email);
         when(user.getRole()).thenReturn(role);
         return user;
@@ -92,7 +93,7 @@ class AuthControllerTest {
         User user = mockUser("User", "user@example.com", Role.LEERLING);
 
         when(userRepository.findByRefreshToken("rt")).thenReturn(Optional.of(user));
-        when(jwtService.generateToken(user)).thenReturn("newJwt");
+        when(jwtService.generateToken(any(User.class), anyString(), anyString())).thenReturn("newJwt");
 
         ResponseEntity<Map<String, String>> response = controller.refresh(Map.of("refreshToken", "rt"));
 

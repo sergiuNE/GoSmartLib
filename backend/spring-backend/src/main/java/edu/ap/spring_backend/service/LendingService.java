@@ -54,14 +54,9 @@ public class LendingService {
     }
 
     private String getBorrowerName(Lending lending) {
-        if (lending.getBorrower() == null)
-            return null;
-
-        User user = lending.getBorrower();
-
-        return user.getFirstName() != null
-                ? user.getFirstName() + " " + user.getName()
-                : user.getName();
+        if (lending.getSnapBookTitle() == null && lending.getBorrower() == null) return null;
+        if (lending.getBorrower() == null) return null;
+        return lending.getBorrower().getEmail();
     }
 
     private Long getItemId(Lending lending) {

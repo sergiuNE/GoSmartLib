@@ -155,7 +155,7 @@ public class SmartschoolOAuthController {
         School defaultSchool = resolveDefaultSchool();
         User user = upsertUser(info, defaultSchool);
 
-        String jwt = jwtService.generateToken(user);
+        String jwt = jwtService.generateToken(user, info.getName(), info.getSurname());        
         String refreshToken = generateRefreshToken();
 
         user.setRefreshToken(refreshToken);
@@ -256,8 +256,6 @@ public class SmartschoolOAuthController {
     private User createNewUser(SmartschoolUserInfo info, School defaultSchool, String incomingEmail, boolean hasIncomingEmail) {
         User user = new User();
         user.setSmartschoolUsername(info.getUsername());
-        user.setFirstName(info.getName());
-        user.setName(info.getSurname());
         user.setRole(mapSmartschoolRole(info.getBasisrol()));
         user.setPassword("{noop}oauth");
 
@@ -268,9 +266,6 @@ public class SmartschoolOAuthController {
     }
 
     private void updateExistingUser(User user, SmartschoolUserInfo info, School defaultSchool, String incomingEmail, boolean hasIncomingEmail) {
-        user.setFirstName(info.getName());
-        user.setName(info.getSurname());
-
         maybeUpdateRole(user, info);
         maybeUpdateEmail(user, incomingEmail, hasIncomingEmail);
         assignDefaultSchoolIfMissing(user, defaultSchool);

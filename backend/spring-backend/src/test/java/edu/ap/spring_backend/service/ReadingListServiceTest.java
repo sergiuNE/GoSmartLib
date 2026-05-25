@@ -40,8 +40,6 @@ class ReadingListServiceTest {
 
         user = mock(User.class);
         when(user.getId()).thenReturn(1);
-        when(user.getFirstName()).thenReturn("Jane");
-        when(user.getName()).thenReturn("Doe");
 
         item = new Item();
         item.setId(1L);

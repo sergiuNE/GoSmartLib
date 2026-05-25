@@ -44,8 +44,6 @@ class JwtAuthenticationFilterTest {
         when(u.getId()).thenReturn(id);
         when(u.getRole()).thenReturn(role);
         when(u.getEmail()).thenReturn("user@example.com");
-        when(u.getName()).thenReturn("Doe");
-        when(u.getFirstName()).thenReturn("Jane");
         return u;
     }
 

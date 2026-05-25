@@ -106,7 +106,7 @@ public class AuthController {
      * Maps a User entity to a LoginResponse DTO.
      */
     private LoginResponse toLoginResponse(User user) {
-        return new LoginResponse(user.getName(), user.getRole().name(), user.getEmail());
+        return new LoginResponse(user.getEmail(), user.getRole().name(), user.getEmail());
     }
 
     /**
@@ -169,7 +169,7 @@ public class AuthController {
             return ResponseEntity.status(401).build();
         }
 
-        String newJwt = jwtService.generateToken(userOpt.get());
+        String newJwt = jwtService.generateToken(userOpt.get(), "", "");
         return ResponseEntity.ok(Map.of("token", newJwt));
     }
 }

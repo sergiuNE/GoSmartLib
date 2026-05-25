@@ -38,16 +38,14 @@ public class JwtService {
      * @param user the user to include in the token
      * @return signed JWT string
      */
-    public String generateToken(User user) {
+    public String generateToken(User user, String firstName, String lastName) {
         Instant now = Instant.now();
         Instant exp = now.plusSeconds(expiresMinutes * 60);
-
         Map<String, Object> claims = new HashMap<>();
         claims.put("role", user.getRole().name());
         claims.put("email", user.getEmail());
-        claims.put("name", user.getName());
-        claims.put("firstName", user.getFirstName());
-
+        claims.put("firstName", firstName);
+        claims.put("name", lastName);
         return Jwts.builder()
                 .subject(String.valueOf(user.getId()))
                 .claims(claims)

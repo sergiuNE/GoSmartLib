@@ -47,8 +47,6 @@ class ReviewServiceTest {
         when(user.getEmail()).thenReturn(email);
         when(user.getSmartschoolUsername()).thenReturn(ssUser);
         when(user.getRole()).thenReturn(role);
-        when(user.getName()).thenReturn("User");
-        when(user.getFirstName()).thenReturn("Test");
         return user;
     }
 

@@ -20,10 +20,8 @@ class JwtServiceTest {
         when(user.getId()).thenReturn(123);
         when(user.getRole()).thenReturn(Role.ADMIN);
         when(user.getEmail()).thenReturn("user@example.com");
-        when(user.getName()).thenReturn("Doe");
-        when(user.getFirstName()).thenReturn("Jane");
 
-        String token = jwtService.generateToken(user);
+        String token = jwtService.generateToken(user, "Jane", "Doe");
 
         assertNotNull(token);
 

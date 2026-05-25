@@ -392,9 +392,9 @@ public class StatisticsService {
     }
 
     private String getUserFullName(User user) {
-        return user.getFirstName() != null
-                ? user.getFirstName() + " " + user.getName()
-                : user.getName();
+        return user.getSmartschoolUsername() != null 
+            ? user.getSmartschoolUsername() 
+            : user.getEmail();
     }
 
     /**

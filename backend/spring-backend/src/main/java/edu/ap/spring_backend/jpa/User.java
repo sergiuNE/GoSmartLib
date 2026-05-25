@@ -12,12 +12,6 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
     
-    @Column(nullable = false, name = "name")
-    private String name;
-    
-    @Column(name = "first_name")
-    private String firstName;
-    
     @Column(unique = true, nullable = false, name = "email")
     private String email;
     
@@ -72,15 +66,12 @@ public class User {
      * @param role user role (ADMIN, LEERLING, LEERKRACHT or BEHEERDER)
      */
     public User(String name, String email, String password, Role role) {
-        this.name = name;
         this.email = email;
         this.password = password;
         this.role = role;
     }
     
     public Integer getId() { return id; }
-    public String getName() { return name; }
-    public String getFirstName() { return firstName; }
     public String getEmail() { return email; }
     public String getPassword() { return password; }
     public Role getRole() { return role; }
@@ -94,8 +85,6 @@ public class User {
     public Integer getItemsBorrowed() { return itemsBorrowed; }
     public LocalDateTime getDeletionRequestedAt() { return deletionRequestedAt; }
     
-    public void setName(String name) { this.name = name; }
-    public void setFirstName(String firstName) { this.firstName = firstName; }
     public void setEmail(String email) { this.email = email; }
     public void setPassword(String password) { this.password = password; }
     public void setRole(Role role) { this.role = role; }

@@ -54,8 +54,6 @@ class LendingServiceTest {
 
         user = mock(User.class);
         when(user.getId()).thenReturn(1);
-        when(user.getFirstName()).thenReturn("Ada");
-        when(user.getName()).thenReturn("Lovelace");
         when(user.getEmail()).thenReturn("user@example.com");
 
         school = new School();

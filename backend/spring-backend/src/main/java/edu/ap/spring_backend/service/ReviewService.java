@@ -302,10 +302,10 @@ public class ReviewService {
      * @return mapped review DTO
      */
     private ReviewDTO mapToDTO(Review review) {
-        String authorName = review.getAuthor().getFirstName() != null
-                ? review.getAuthor().getFirstName() + " " + review.getAuthor().getName()
-                : review.getAuthor().getName();
-
+        String authorName = review.getAuthor().getSmartschoolUsername() != null
+                ? review.getAuthor().getSmartschoolUsername()
+                : review.getAuthor().getEmail();
+    
         return new ReviewDTO(
                 review.getId(),
                 review.getDescription(),

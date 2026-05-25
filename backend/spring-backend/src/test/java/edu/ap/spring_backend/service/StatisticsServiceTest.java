@@ -310,8 +310,6 @@ class StatisticsServiceTest {
     private User studentUser(int id, String firstName, String lastName) {
         User u = mock(User.class);
         when(u.getId()).thenReturn(id);
-        when(u.getFirstName()).thenReturn(firstName);
-        when(u.getName()).thenReturn(lastName);
         when(u.getClasses()).thenReturn(List.of());
         return u;
     }
