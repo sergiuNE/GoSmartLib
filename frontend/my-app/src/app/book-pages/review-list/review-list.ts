@@ -115,7 +115,7 @@ export class ReviewList {
   }
 
   canReport(review: Review): boolean {
-    return !this.isOwner(review);
+    return !this.isOwner(review) && !review.approved;
   }
 
   
@@ -125,7 +125,7 @@ export class ReviewList {
       return;
     }
 
-    this.reviewService.reportExistsByReviewIdAndReporterId(this.bookId, reviewId)
+    this.reviewService.reportExistsByReviewIdAndReporterId(reviewId)
       .subscribe({
         next: (alreadyReported) => {
           if (alreadyReported) {

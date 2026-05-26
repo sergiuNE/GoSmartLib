@@ -28,7 +28,7 @@
 }
 
 .nav-section {
-  margin-bottom: 1.5rem;
+  margin-top: .5rem;
   padding-bottom: 0.5rem;
   border-bottom: 1px solid rgba(255, 255, 255, 0.10);
 }
@@ -47,7 +47,6 @@
   gap: var(--space-3);
   padding: var(--space-5) var(--space-4);
   border-bottom: 1px solid rgba(255, 255, 255, 0.15);
-  margin-bottom: var(--space-2);
 }
 
 .nav-logo a {
@@ -186,7 +185,6 @@
   font-family: var(--font-body);
   font-weight: 600;
   font-size: var(--text-sm);
-  cursor: pointer;
   user-select: none;
   transition:
     color var(--transition-fast),
@@ -196,10 +194,6 @@
   background: rgba(0, 0, 0, 0.12);
 }
 
-.user-info:hover {
-  color: #fff;
-  background: rgba(0, 0, 0, 0.15);
-}
 
 .dropdown-item {
   display: block;
@@ -437,6 +431,7 @@
   font-family: var(--font-body);
   color: rgba(255, 255, 255, 0.75);
   font-weight: 600;
+  border-left: 3px solid transparent;
 }
 
 .nav-link-logout:hover {

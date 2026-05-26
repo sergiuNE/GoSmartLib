@@ -1,0 +1,132 @@
+<app-select-book-popup [(shown)]="showSelectBookPopup" [(itemId)]="selectedItemId" (addBookEvent)="changeSelectedItemId()"></app-select-book-popup>
+<app-user-selector-popup [(isOpen)]="showSelectUserPopup" (userSelected)="changeSelectedUserId($event)"></app-user-selector-popup>
+<app-review-report-pop-up [(shown)]="showReportPopup" [reviewId]="selectedReviewId"></app-review-report-pop-up>
+@if (showReviewDeletePopup()) {
+    <app-pop-up [title]="'Review verwijderen'" [message]="'Ben je zeker dat je deze review wilt verwijderen?'" (actionClicked)="handleReviewDeletePopup($event)"></app-pop-up>
+}
+@if (showReviewApprovalPopup()) {
+    <app-pop-up [title]="'Review goedkeuren'" [message]="'Ben je zeker dat je deze review wilt goedkeuren?'" (actionClicked)="handleReviewApprovePopup($event)"></app-pop-up>
+}
+
+<body class="moderation-container">
+    <h1 class="page-title">Reviews</h1>
+
+    @if(this.loadingSchoolError()) {
+        <p class="warning">Er was een probleem met het ophalen van je schoolgegevens</p>
+    }
+    @else if (this.loadingSchool()) {
+        <p>Schoolgegevens ophalen...</p>
+    }
+    @else {
+        <div class="filter-container">
+            @if (!selectedItem()) {
+                <button class="book-filter" (click)="showBookSelectionPopup()">
+                    Filter op boek
+                </button>
+            }
+            @else {
+                <button class="book-filter" (click)="clearSelectedItem()">
+                    {{selectedItem()!.title}}
+                    <span class="x-icon">x</span>
+                </button>
+            }
+
+            @if (selectedUserId() == 0) {
+                <button class="user-filter" (click)="showUserSelectionPopup()">
+                    Filter op gebruiker
+                </button>
+            }
+            @else {
+                <button class="user-filter" (click)="clearSelectedUserId()">
+                    {{selectedUser()!.firstName}} {{selectedUser()!.name}}
+                    <span class="x-icon">x</span>
+                </button>
+            }
+
+            <label for="reportStatus">Reviewstatus</label>
+            <select id="reportStatus" class="report-status-filter" (change)="changeReportStatus($event)">
+                <option value="ALL" selected>Alle</option>
+                <option value="REPORTED">Gerapporteed</option>
+                <option value="NOT_REPORTED">Niet gerapporteerd</option>
+           </select>
+
+           <label for="sortBy">Sorteervolgorde</label>
+           <select id="sortBy" class="sort-by" (change)="toggleSortOrder($event)">
+                <option value="true" selected>Nieuwste</option>
+                <option value="false">Oudste</option>
+           </select>
+        </div>
+
+        <div class="reviews-container">
+        @if (this.loadingReviews()) {
+            <div class="loading-state">
+                <p>Reviews laden...</p>
+            </div>
+        }
+        @else if (reviews.length == 0) {
+            <p>Geen reviews gevonden</p>
+        }
+        @else {
+            <ul class="reviews-list">
+            @for (review of reviews; track review.id) {
+                <li class="review-item" [class.reported]="review.reportCount! > 0">
+                    <div class="review-info">
+                        <div class="review-header">
+                            <div class="author-row">
+                                <span class="author-name">{{review.authorName}}</span>
+                                <app-star-display [score]="review.stars" [size]="16"></app-star-display>
+                                <span class="review-date">{{review.createdAt | date: 'dd-MM-yyyy HH:mm'}}</span>
+                            </div>
+                            <div class="item-title">
+                                <span class="item-label">Review voor:</span>
+                                {{review.itemTitle}}
+                            </div>
+                        </div>
+                        @if (review.description) {
+                            <p class="review-description">{{review.description}}</p>
+                        }
+                        <div class="review-meta">
+                            <span class="approval-status" [class.approved]="review.approved">
+                                {{review.approved ? 'Goedgekeurd' : 'Niet goedgekeurd'}}
+                            </span>
+                            <span class="report-count">
+                                {{review.reportCount || 0}} {{ (review.reportCount === 1) ? 'rapport' : 'rapporten' }}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="review-actions">
+                        <button class="action-btn approve-btn" [disabled]="review.approved" (click)="showReviewApprovePopup(review.id)">
+                            Goedkeuren
+                        </button>
+                        <button class="action-btn delete-btn" (click)="showReviewDeletionPopup(review.id, review.itemId)">
+                            Verwijderen
+                        </button>
+                        <button class="action-btn inspect-btn" (click)="showReviewReportPopup(review.id)">
+                            Rapporten inzien
+                        </button>
+                    </div>
+                </li>    
+            }
+            </ul>
+            
+            <div class="pagination-container">
+                <button 
+                    class="pagination-btn" 
+                    (click)="previousPage()" 
+                    [disabled]="currentPage === 0">
+                    Vorige
+                </button>
+                <span class="pagination-info">
+                    Pagina {{currentPage + 1}} van {{totalPages || 1}}
+                </span>
+                <button 
+                    class="pagination-btn" 
+                    (click)="nextPage()" 
+                    [disabled]="currentPage >= totalPages - 1">
+                    Volgende
+                </button>
+            </div>
+        }
+        </div>
+    }
+</body>

@@ -90,7 +90,8 @@ CREATE TABLE IF NOT EXISTS user (
     student_number VARCHAR(50),
     smartschool_username VARCHAR(255) UNIQUE, 
     school_id BIGINT, 
-    refresh_token VARCHAR(512),
+    refresh_token VARCHAR(1024),
+    smartschool_access_token VARCHAR(2048),
     FOREIGN KEY (school_id) REFERENCES school(id) ON DELETE SET NULL,
     items_borrowed INT NOT NULL DEFAULT 0,
     deletion_requested_at TIMESTAMP NULL DEFAULT NULL
@@ -113,6 +114,7 @@ CREATE TABLE IF NOT EXISTS review (
     created_at DATE NOT NULL,
     item_id BIGINT NOT NULL,
     user_id INT NOT NULL,
+    approved BOOLEAN NOT NULL,
     FOREIGN KEY (item_id) REFERENCES item(id) ON DELETE CASCADE,
     FOREIGN KEY (user_id) REFERENCES user(id) ON DELETE CASCADE
 );

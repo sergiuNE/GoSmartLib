@@ -59,6 +59,23 @@
   color: var(--color-text-3);
 }
 
+.approval-disclaimer {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.65rem;
+  font-weight: 500;
+  color: var(--color-text-3);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  opacity: 0.8;
+}
+
+.check-icon {
+  font-size: 0.75rem;
+  color: var(--color-success);
+}
+
 .review-description {
   margin: 0 0 var(--space-3);
   color: var(--color-text-2);

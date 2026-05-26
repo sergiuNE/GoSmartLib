@@ -40,17 +40,20 @@ public class LendingService {
     private final SchoolItemCopyRepository copyRepository;
     private final SchoolRepository schoolRepository;
     private final ItemMapper itemMapper;
+    private final SmartschoolNotificationService notificationService;
 
     public LendingService(LendingRepository repository,
             UserRepository userRepository,
             SchoolItemCopyRepository copyRepository,
             SchoolRepository schoolRepository,
-            ItemMapper itemMapper) {
-        this.lendingRepository = repository;
-        this.userRepository = userRepository;
-        this.copyRepository = copyRepository;
-        this.schoolRepository = schoolRepository;
-        this.itemMapper = itemMapper;
+            ItemMapper itemMapper,
+            SmartschoolNotificationService notificationService) {
+        this.lendingRepository   = repository;
+        this.userRepository      = userRepository;
+        this.copyRepository      = copyRepository;
+        this.schoolRepository    = schoolRepository;
+        this.itemMapper          = itemMapper;
+        this.notificationService = notificationService;
     }
 
     private String getBorrowerName(Lending lending) {
@@ -83,7 +86,7 @@ public class LendingService {
 
         SchoolItemCopy copy = copyRepository.findByBarcode(request.copyBarcode()).orElseThrow();
 
-        lending.setBorrower(borrower); 
+        lending.setBorrower(borrower);
         lending.setBook(copy);
         lending.setSchool(schoolRepository.findById(request.schoolId()).orElseThrow());
         lending.setLendingDate(request.lendingDate());
@@ -95,6 +98,10 @@ public class LendingService {
         fillSnapshot(lending, borrower, copy);
 
         Lending saved = lendingRepository.save(lending);
+
+        // Notify borrower that the book has been lent
+        sendLendingConfirmation(borrower, saved);
+
         return toDTO(saved);
     }
 
@@ -128,13 +135,22 @@ public class LendingService {
 
     public LendingDTO updateLending(Long id, LendingDTO dto) {
         Lending lending = lendingRepository.findById(id).orElseThrow(EntityNotFoundException::new);
+
+        boolean wasReturned = lending.isReturned();
         lending.setReturned(dto.returned());
         lending.setDateReturned(
                 dto.dateReturned() != null
                         ? java.time.LocalDate.parse(dto.dateReturned().substring(0, 10))
                         : null);
 
-        return toDTO(lendingRepository.save(lending));
+        Lending saved = lendingRepository.save(lending);
+
+        // If the book was just marked as returned, send the appropriate notification
+        if (!wasReturned && saved.isReturned()) {
+            sendReturnNotification(saved);
+        }
+
+        return toDTO(saved);
     }
 
     public void deleteLending(Long id) {
@@ -172,7 +188,12 @@ public class LendingService {
         lending.setExtendCount(lending.getExtendCount() + 1);
         lending.setExtended(true);
 
-        return toDTO(lendingRepository.save(lending));
+        Lending saved = lendingRepository.save(lending);
+
+        // Notify borrower of the extension
+        sendExtensionConfirmation(saved.getBorrower(), saved);
+
+        return toDTO(saved);
     }
 
     public List<LendingDTO> getAllByUser(String email) {
@@ -245,5 +266,74 @@ public class LendingService {
             .orElseThrow(EntityNotFoundException::new);
         return lendingRepository.findTopByBorrower_IdOrderByLendingDateDesc(user.getId())
             .map(l -> itemMapper.toItemDTO(l.getBook().getItem()));
+    }
+
+    private void sendLendingConfirmation(User borrower, Lending lending) {
+        if (borrower == null) return;
+        String title   = lending.getBook().getItem().getTitle();
+        String desc    = String.format("Uitgeleend tot %s.", lending.getReturnDate());
+        String msgBody = String.format(
+                "Beste %s, het boek \"%s\" is uitgeleend tot %s. Met vriendelijke groeten, De bibliotheek GoSmartLib",
+                displayName(borrower),
+                lending.getBook().getItem().getTitle(),
+                lending.getReturnDate());
+
+        notificationService.sendNotificationAndMessage(
+                borrower,
+                title, desc, null,
+                title, msgBody);
+    }
+
+    private void sendExtensionConfirmation(User borrower, Lending lending) {
+        if (borrower == null) return;
+        String title   = lending.getBook().getItem().getTitle();
+        String desc    = String.format("Uitlening verlengd tot %s.", lending.getReturnDate());
+        String msgBody = String.format(
+                "Beste %s, de uitlening van \"%s\" is verlengd tot %s. Met vriendelijke groeten, De bibliotheek GoSmartLib",
+                displayName(borrower),
+                lending.getBook().getItem().getTitle(),
+                lending.getReturnDate());
+
+        notificationService.sendNotificationAndMessage(
+                borrower,
+                title, desc, null,
+                title, msgBody);
+    }
+
+    private void sendReturnNotification(Lending lending) {
+        User borrower = lending.getBorrower();
+        if (borrower == null) return;
+
+        boolean onTime = !lending.getReturnDate().isBefore(lending.getDateReturned());
+
+        String title, desc, msgBody;
+        if (onTime) {
+            title   = lending.getBook().getItem().getTitle();
+            desc    = "Teruggebracht. Bedankt!";
+            msgBody = String.format(
+                    "Beste %s, bedankt. Het boek \"%s\" is op tijd teruggebracht. Met vriendelijke groeten, De bibliotheek GoSmartLib",
+                    displayName(borrower),
+                    lending.getBook().getItem().getTitle());
+        } else {
+            title   = lending.getBook().getItem().getTitle();
+            desc    = String.format("Te laat teruggebracht (uiterste datum %s).", lending.getReturnDate());
+            msgBody = String.format(
+                    "Beste %s, het boek \"%s\" is te laat teruggebracht. Uiterste datum was %s. Met vriendelijke groeten, De bibliotheek GoSmartLib",
+                    displayName(borrower),
+                    lending.getBook().getItem().getTitle(),
+                    lending.getReturnDate());
+        }
+
+        notificationService.sendNotificationAndMessage(
+                borrower,
+                title, desc, null,
+                title, msgBody);
+    }
+
+    private String displayName(User user) {
+        if (user == null) return "Gebruiker";
+        return user.getFirstName() != null
+                ? user.getFirstName() + " " + user.getName()
+                : user.getName();
     }
 }

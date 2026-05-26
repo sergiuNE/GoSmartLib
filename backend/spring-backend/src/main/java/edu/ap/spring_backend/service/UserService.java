@@ -1,7 +1,11 @@
 package edu.ap.spring_backend.service;
 
 import edu.ap.spring_backend.dto.ItemDTO;
+import edu.ap.spring_backend.dto.PageResponseDTO;
 import edu.ap.spring_backend.dto.UserResponse;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import edu.ap.spring_backend.dao.ItemRepository;
 import edu.ap.spring_backend.dao.LendingRepository;
@@ -115,6 +119,18 @@ public class UserService {
     public boolean userHasSchool(String email) {
         User user = findUserByEmail(email);
         return user.getSchool() != null;
+    }
+
+    public PageResponseDTO<UserResponse> getFilteredUsers(Integer userId, String filter, int page) {
+        User requester = findUserById(userId);
+        if (requester.getSchool() == null) {
+            return new PageResponseDTO<>(Page.empty());
+        }
+
+        Pageable pageable = PageRequest.of(page, 10);
+        Page<User> userPage = userRepository.findBySchoolIdAndFilter(requester.getSchool().getId(), filter, pageable);
+        
+        return new PageResponseDTO<>(userPage.map(userMapper::toUserResponse));
     }
 
     public UserResponse addToItemsBorrowed(Integer userId) {

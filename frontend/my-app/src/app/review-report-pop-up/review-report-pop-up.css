@@ -1,0 +1,120 @@
+.overlay {
+  position: fixed;
+  z-index: 2000;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.content {
+  background-color: var(--color-surface-1);
+  padding: 30px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  width: 90%;
+  max-width: 600px;
+  position: relative;
+  box-shadow: var(--shadow-lg);
+}
+
+.close-btn {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  background: none;
+  border: none;
+  font-size: 28px;
+  line-height: 1;
+  color: var(--color-text-3);
+  cursor: pointer;
+  padding: 0;
+  transition: transform var(--transition-fast), color var(--transition-fast);
+}
+
+.close-btn:hover {
+  transform: scale(1.1);
+  color: var(--color-text-1);
+}
+
+.popup-title {
+  color: var(--color-text-1);
+  margin: 0 0 20px 0;
+  font-size: var(--text-lg);
+  font-weight: 700;
+  border-bottom: 1px solid var(--color-border);
+  padding-bottom: 10px;
+}
+
+.result-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  max-height: 400px;
+  overflow-y: auto;
+  padding-right: 5px;
+}
+
+/* Scrollbar styling */
+.result-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.result-list::-webkit-scrollbar-track {
+  background: var(--color-surface-3);
+  border-radius: 10px;
+}
+
+.result-list::-webkit-scrollbar-thumb {
+  background: var(--color-surface-3);
+  border-radius: 10px;
+}
+
+[data-theme="dark"] .result-list::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+}
+
+.result-list li {
+  background: var(--color-surface-1);
+  border-radius: var(--radius-md);
+  padding: 15px;
+  margin-bottom: 10px;
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-sm);
+}
+
+.report-author {
+  font-weight: bold;
+  color: var(--color-text-1);
+  margin: 0 0 5px 0;
+}
+
+.report-date {
+  font-size: var(--text-xs);
+  color: var(--color-text-3);
+  margin: 0 0 10px 0;
+}
+
+.report-description {
+  margin: 0;
+  color: var(--color-text-2);
+  line-height: 1.4;
+  word-wrap: break-word;
+}
+
+.error {
+  color: var(--color-danger);
+  font-weight: 500;
+  margin-top: 15px;
+  text-align: center;
+}
+
+.empty-state {
+  text-align: center;
+  color: var(--color-text-3);
+  margin-top: 20px;
+}

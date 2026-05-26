@@ -12,6 +12,15 @@ import edu.ap.spring_backend.jpa.Item;
 import edu.ap.spring_backend.jpa.Review;
 import edu.ap.spring_backend.jpa.ReviewReport;
 import edu.ap.spring_backend.jpa.User;
+import edu.ap.spring_backend.dto.ReviewReportDTO;
+import edu.ap.spring_backend.dto.PageResponseDTO;
+import edu.ap.spring_backend.mappers.UserMapper;
+import edu.ap.spring_backend.specification.ReviewSpecifications;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,16 +38,33 @@ public class ReviewService {
     private final UserRepository userRepository;
     private final ProfanityFilterService profanityFilterService;
     private final ReviewReportRepository reviewReportRepository;
+    private final UserMapper userMapper;
 
+    /**
+     * Creates a new {@link ReviewService}.
+     * @param reviewRepository repository for reviews
+     * @param itemRepository repository for items
+     * @param userRepository repository for users
+     * @param profanityFilterService service for bad words
+     * @param reviewReportRepository repository reported reviews
+     * @param userMapper mapper for users
+     */
     public ReviewService(ReviewRepository reviewRepository, ItemRepository itemRepository,
-            UserRepository userRepository, ProfanityFilterService profanityFilterService,  ReviewReportRepository reviewReportRepository) {
+            UserRepository userRepository, ProfanityFilterService profanityFilterService,  ReviewReportRepository reviewReportRepository, UserMapper userMapper) {
         this.reviewRepository = reviewRepository;
         this.itemRepository = itemRepository;
         this.userRepository = userRepository;
         this.profanityFilterService = profanityFilterService;
         this.reviewReportRepository = reviewReportRepository;
+        this.userMapper = userMapper;
     }
 
+    /**
+     * Resolves a user based on different identifier formats.
+     * @param identifier email, username or ID
+     * @return resolved User
+     * @throws ResponseStatusException if user is not found
+     */
     private User resolveUser(String identifier) {
         validateIdentifier(identifier);
 
@@ -133,9 +159,9 @@ public class ReviewService {
     }
 
     /**
-     * Returns all reports from a review.
+     * Checks if a user has reported a review with the corresponding review id.
      * @param reviewId id of the review
-     * @param reporterId id of the reporter
+     * @param requesterEmail email of the reporter
      * @return true if the user already reported the review
      */
     public boolean reportExistsByReviewIdAndReporterId(Long reviewId, String requesterEmail) {
@@ -210,7 +236,7 @@ public class ReviewService {
     /**
      * Allows a user to report a review.
      * Validates that the review exists, belongs to the given item, is not owned by the reporter,
-     * and has not already been reported by the same user. Updates the report count accordingly.
+     * has not been approved and has not already been reported by the same user. Updates the report count accordingly.
      * @param itemId id of the item the review belongs to
      * @param reviewId id of the review to report
      * @param dto contains the reason for reporting
@@ -233,6 +259,10 @@ public class ReviewService {
 
         if (reviewReportRepository.existsByReviewIdAndReporterId(reviewId, reporter.getId())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Review is al gerapporteerd door deze gebruiker");
+        }
+
+        if (review.isApproved()) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Review is goedgekeurd door een bibliotheekbeheerder");
         }
 
         ReviewReport rr = new ReviewReport();
@@ -315,11 +345,89 @@ public class ReviewService {
                 review.getAuthor().getEmail(),
                 review.getAuthor().getSmartschoolUsername(),
                 review.isAnonymous(),
-                review.getReportCount()
+                review.getReportCount(),
+                review.isApproved(),
+                review.getItem().getId(),
+                review.getItem().getTitle() 
         );
     }
 
     private boolean hasText(String s) {
         return s != null && !s.trim().isEmpty();
+    }
+
+    /**
+     * Returns a paged and filtered list of reviews for a specific school.
+     * Reviews are sorted by reportCount DESC, and then by createdAt (DESC by default).
+     *
+     * @param schoolId     id of the school
+     * @param itemId       optional item filter
+     * @param userId       optional user filter
+     * @param reportStatus optional report status filter (ALL, REPORTED, NOT_REPORTED)
+     * @param page         page number
+     * @param newestFirst  if true, newest reviews first (within same reportCount); else oldest first
+     * @return page of review DTOs
+     */
+    public PageResponseDTO<ReviewDTO> getFilteredReviewsBySchoolId(
+            Long schoolId, Long itemId, Integer userId, String reportStatus, int page, boolean newestFirst) {
+
+        Specification<Review> spec = Specification.allOf(
+                ReviewSpecifications.withAuthorSchoolId(schoolId),
+                ReviewSpecifications.withItemId(itemId),
+                ReviewSpecifications.withAuthorId(userId),
+                ReviewSpecifications.withReportStatus(reportStatus)
+        );
+
+        Sort.Direction direction = newestFirst ? Sort.Direction.DESC : Sort.Direction.ASC;
+        Sort sort = Sort.by(Sort.Direction.DESC, "reportCount")
+                        .and(Sort.by(direction, "createdAt"));
+
+        Pageable pageable = PageRequest.of(page, 10, sort);
+        Page<Review> reviewPage = reviewRepository.findAll(spec, pageable);
+
+        return new PageResponseDTO<>(reviewPage.map(this::mapToDTO));
+    }
+
+    /**
+     * Returns all reports for a specific review.
+     * @param reviewId id of the review
+     * @return list of review report DTOs
+     */
+    public List<ReviewReportDTO> getReviewReportsByReviewId(Long reviewId) {
+        return reviewReportRepository.findByReviewId(reviewId).stream()
+                .map(this::mapReportToDTO)
+                .toList();
+    }
+
+    /**
+     * Maps a {@link ReviewReport} entity to a {@link ReviewReportDTO}.
+     * @param report report entity
+     * @return mapped report DTO
+     */
+    private ReviewReportDTO mapReportToDTO(ReviewReport report) {
+        return new ReviewReportDTO(
+                report.getId(),
+                report.getReason(),
+                report.isAutoGenerated(),
+                report.getCreatedAt(),
+                report.getReview().getId(),
+                report.getReporter() != null ? userMapper.toUserResponse(report.getReporter()) : null
+        );
+    }
+
+    /**
+     * Approves a review, resetting its report count and deleting associated reports.
+     * @param reviewId id of the review to approve
+     */
+    @Transactional
+    public void approveReview(Long reviewId) {
+        Review review = reviewRepository.findById(reviewId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Review niet gevonden"));
+
+        review.setApproved(true);
+        review.setReportCount(0);
+        reviewRepository.save(review);
+
+        reviewReportRepository.deleteByReviewId(reviewId);
     }
 }

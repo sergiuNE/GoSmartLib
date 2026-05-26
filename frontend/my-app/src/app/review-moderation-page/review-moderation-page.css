@@ -1,0 +1,307 @@
+.moderation-container {
+  max-width: 80rem;
+  margin: 1.5rem auto;
+  padding: 0 1.25rem 3rem;
+  font-family: inherit;
+}
+
+.page-title {
+  font-size: var(--text-3xl);
+  font-weight: 800;
+  color: var(--color-text-1);
+  margin-bottom: var(--space-6);
+  letter-spacing: -0.02em;
+}
+
+.filter-container {
+  background: var(--color-surface-2);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem;
+  margin-bottom: 2rem;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--color-border);
+}
+
+.filter-container label {
+  font-weight: 700;
+  font-size: var(--text-xs);
+  color: var(--color-text-2);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.book-filter, .user-filter {
+  background-color: var(--color-surface-1);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-1);
+  padding: 0.625rem 1.25rem;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  transition: all var(--transition-fast);
+}
+
+.book-filter:hover, .user-filter:hover {
+  border-color: var(--color-primary);
+  background: var(--color-surface-2);
+}
+
+.x-icon {
+  font-weight: bold;
+  color: var(--color-primary);
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.report-status-filter, .sort-by {
+  padding: 0.625rem 1rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  background: var(--color-surface-1);
+  color: var(--color-text-1);
+  cursor: pointer;
+}
+
+/* Reviews List */
+.reviews-container {
+  margin-top: 1rem;
+}
+
+.reviews-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.review-item {
+  background: var(--color-surface-1);
+  border-radius: var(--radius-md);
+  padding: 1.25rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--color-border);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
+}
+
+.review-item:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--color-border-hover);
+}
+
+.review-item.reported {
+  border-left: 4px solid var(--color-danger);
+}
+
+.review-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.review-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.author-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.author-name {
+  font-weight: 800;
+  font-size: var(--text-lg);
+  color: var(--color-text-1);
+  letter-spacing: -0.01em;
+}
+
+.item-title {
+  font-weight: 600;
+  color: var(--color-text-2);
+  font-size: var(--text-xs);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.item-label {
+  font-weight: 700;
+  color: var(--color-text-3);
+  text-transform: uppercase;
+  font-size: 0.65rem;
+  letter-spacing: 0.05em;
+}
+
+.review-date {
+  font-size: var(--text-xs);
+  color: var(--color-text-3);
+  margin-left: auto;
+}
+
+.review-description {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-1);
+  line-height: 1.6;
+  background: var(--color-surface-2);
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+}
+
+.review-meta {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-size: var(--text-xs);
+  color: var(--color-text-3);
+  margin-top: 0.25rem;
+}
+
+.approval-status {
+  padding: 0.25rem 0.6rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-3);
+  color: var(--color-text-2);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 0.6rem;
+}
+
+.approval-status.approved {
+  background: var(--color-success-bg);
+  color: var(--color-success);
+}
+
+.report-count {
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.review-item.reported .report-count {
+  color: var(--color-danger);
+}
+
+/* Actions */
+.review-actions {
+  display: flex;
+  gap: 0.75rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-border);
+  justify-content: flex-start;
+}
+
+.action-btn {
+  padding: 0.4rem 0.8rem;
+  border-radius: var(--radius-sm);
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: var(--text-xs);
+  transition: opacity var(--transition-fast), background-color var(--transition-fast);
+}
+
+.approve-btn {
+  background-color: var(--color-success);
+  color: white;
+}
+
+.approve-btn:hover:not(:disabled) {
+  background-color: var(--color-success-dark);
+}
+
+.approve-btn:disabled {
+  background-color: var(--color-neutral);
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.delete-btn {
+  background-color: var(--color-danger);
+  color: white;
+}
+
+.delete-btn:hover {
+  background-color: var(--color-danger-dark);
+}
+
+.inspect-btn {
+  background-color: var(--color-primary);
+  color: white;
+}
+
+.inspect-btn:hover {
+  background-color: var(--color-primary-dark);
+}
+
+/* Pagination */
+.pagination-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 2rem;
+  margin-top: 2rem;
+  padding: 1rem;
+}
+
+.pagination-btn {
+  background-color: var(--color-primary);
+  color: white;
+  padding: 0.5rem 1.25rem;
+  border-radius: var(--radius-sm);
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+  transition: background var(--transition-fast);
+}
+
+.pagination-btn:hover:not(:disabled) {
+  background-color: var(--color-primary-dark);
+}
+
+.pagination-btn:disabled {
+  background-color: var(--color-surface-3);
+  color: var(--color-text-3);
+  cursor: not-allowed;
+}
+
+.pagination-info {
+  font-weight: 500;
+  color: var(--color-text-1);
+}
+
+.loading-state {
+    text-align: center;
+    padding: 3rem;
+    color: var(--color-text-2);
+}
+
+.warning {
+    color: var(--color-danger);
+    background: var(--color-danger-bg);
+    padding: 1rem;
+    border-radius: var(--radius-sm);
+    text-align: center;
+}
