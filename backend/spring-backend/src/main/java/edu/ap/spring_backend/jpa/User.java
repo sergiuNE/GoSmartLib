@@ -12,6 +12,12 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
+    @Column(nullable = false, name = "name")
+    private String name;
+
+    @Column(name = "first_name")
+    private String firstName;
+
     @Column(name = "smartschool_refresh_token_ss")
     private String smartschoolRefreshToken;
     

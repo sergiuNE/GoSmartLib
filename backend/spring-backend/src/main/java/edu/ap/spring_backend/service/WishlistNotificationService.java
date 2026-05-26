@@ -20,18 +20,15 @@ import java.util.List;
 public class WishlistNotificationService {
 
     private final UserRepository userRepository;
-    private final ItemRepository itemRepository;
-    private final SchoolItemCopyRepository copyRepository;
     private final SmartschoolNotificationService notificationService;
+    private final SmartschoolService smartschoolService;
 
     public WishlistNotificationService(UserRepository userRepository,
-                                       ItemRepository itemRepository,
-                                       SchoolItemCopyRepository copyRepository,
-                                       SmartschoolNotificationService notificationService) {
+                                       SmartschoolNotificationService notificationService,
+                                       SmartschoolService smartschoolService) {
         this.userRepository      = userRepository;
-        this.itemRepository      = itemRepository;
-        this.copyRepository      = copyRepository;
         this.notificationService = notificationService;
+        this.smartschoolService  = smartschoolService;
     }
 
     public void notifyWishlistersIfAvailable(SchoolItemCopy copy) {
@@ -50,7 +47,7 @@ public class WishlistNotificationService {
             String msgBody = String.format(
                     "Beste %s, het boek \"%s\" staat nu op uw verlanglijst en is beschikbaar in de bibliotheek. " +
                     "Bezoek snel de bibliotheek om het uit te lenen. Met vriendelijke groeten, De bibliotheek GoSmartLib",
-                    displayName(user),
+                    smartschoolService.getDisplayName(user),
                     item.getTitle());
 
             notificationService.sendNotificationAndMessage(
@@ -58,12 +55,5 @@ public class WishlistNotificationService {
                     title, desc, null,
                     title, msgBody);
         }
-    }
-
-    private String displayName(User user) {
-        if (user == null) return "Gebruiker";
-        return user.getFirstName() != null
-                ? user.getFirstName() + " " + user.getName()
-                : user.getName();
     }
 }

@@ -33,13 +33,16 @@ public class ScheduledNotificationService {
     private final LendingRepository lendingRepository;
     private final UserRepository userRepository;
     private final SmartschoolNotificationService notificationService;
+    private final SmartschoolService smartschoolService;
 
     public ScheduledNotificationService(LendingRepository lendingRepository,
                                         UserRepository userRepository,
-                                        SmartschoolNotificationService notificationService) {
+                                        SmartschoolNotificationService notificationService,
+                                        SmartschoolService smartschoolService) {
         this.lendingRepository   = lendingRepository;
         this.userRepository      = userRepository;
         this.notificationService = notificationService;
+        this.smartschoolService  = smartschoolService;
     }
 
     // Every day at 08:00
@@ -146,7 +149,7 @@ public class ScheduledNotificationService {
 
         String bookTitle = lending.getBook().getItem().getTitle();
         String barcode   = lending.getBook().getBarcode();
-        String borrower  = displayName(lending.getBorrower());
+        String borrower  = smartschoolService.getDisplayName(lending.getBorrower());
 
         for (User librarian : librarians) {
             String title   = "Niet-teruggebracht boek";
@@ -165,35 +168,28 @@ public class ScheduledNotificationService {
     private String buildReminderBodyForStudent(User borrower, String bookTitle, int daysLeft, LocalDate returnDate) {
         return String.format(
                 "Beste %s en ouders/voogd, dit is een herinnering dat het boek \"%s\" uiterlijk op %s ingeleverd moet worden (nog %d dag(en)). Gelieve het boek tijdig terug te brengen naar de bibliotheek. Met vriendelijke groeten, De bibliotheek GoSmartLib",
-                displayName(borrower), bookTitle, formatDate(returnDate), daysLeft);
+                smartschoolService.getDisplayName(borrower), bookTitle, formatDate(returnDate), daysLeft);
     }
 
     private String buildReminderBodyForTeacher(User borrower, String bookTitle, int daysLeft, LocalDate returnDate) {
         return String.format(
                 "Beste %s, dit is een herinnering dat het boek \"%s\" uiterlijk op %s ingeleverd moet worden (nog %d dag(en)). Gelieve het boek tijdig terug te brengen naar de bibliotheek. Met vriendelijke groeten, De bibliotheek GoSmartLib",
-                displayName(borrower), bookTitle, formatDate(returnDate), daysLeft);
+                smartschoolService.getDisplayName(borrower), bookTitle, formatDate(returnDate), daysLeft);
     }
 
     private String buildLateNoticeBodyForStudent(User borrower, String bookTitle, int daysOverdue, LocalDate returnDate) {
         return String.format(
                 "Beste %s en ouders/voogd, ons systeem geeft aan dat het boek \"%s\" sinds %d dag(en) te laat is. Uiterste datum: %s. Gelieve het boek zo snel mogelijk terug te brengen naar de bibliotheek. Met vriendelijke groeten, De bibliotheek GoSmartLib",
-                displayName(borrower), bookTitle, daysOverdue, formatDate(returnDate));
+                smartschoolService.getDisplayName(borrower), bookTitle, daysOverdue, formatDate(returnDate));
     }
 
     private String buildLateNoticeBodyForTeacher(User borrower, String bookTitle, int daysOverdue, LocalDate returnDate) {
         return String.format(
                 "Beste %s, ons systeem geeft aan dat het boek \"%s\" sinds %d dag(en) te laat is. Uiterste datum: %s. Gelieve het boek zo snel mogelijk terug te brengen naar de bibliotheek. Met vriendelijke groeten, De bibliotheek GoSmartLib",
-                displayName(borrower), bookTitle, daysOverdue, formatDate(returnDate));
+                smartschoolService.getDisplayName(borrower), bookTitle, daysOverdue, formatDate(returnDate));
     }
 
     private String formatDate(LocalDate date) {
         return date != null ? date.format(DATE_FMT) : "onbekend";
-    }
-
-    private String displayName(User user) {
-        if (user == null) return "Onbekend";
-        return user.getFirstName() != null
-                ? user.getFirstName() + " " + user.getName()
-                : user.getName();
     }
 }

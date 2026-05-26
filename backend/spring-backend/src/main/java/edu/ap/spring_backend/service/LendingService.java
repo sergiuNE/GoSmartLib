@@ -41,25 +41,32 @@ public class LendingService {
     private final SchoolRepository schoolRepository;
     private final ItemMapper itemMapper;
     private final SmartschoolNotificationService notificationService;
+    private final SmartschoolService smartschoolService;
 
     public LendingService(LendingRepository repository,
             UserRepository userRepository,
             SchoolItemCopyRepository copyRepository,
             SchoolRepository schoolRepository,
             ItemMapper itemMapper,
-            SmartschoolNotificationService notificationService) {
+            SmartschoolNotificationService notificationService,
+            SmartschoolService smartschoolService) {
         this.lendingRepository   = repository;
         this.userRepository      = userRepository;
         this.copyRepository      = copyRepository;
         this.schoolRepository    = schoolRepository;
         this.itemMapper          = itemMapper;
         this.notificationService = notificationService;
+        this.smartschoolService  = smartschoolService;
     }
 
     private String getBorrowerName(Lending lending) {
-        if (lending.getSnapBookTitle() == null && lending.getBorrower() == null) return null;
-        if (lending.getBorrower() == null) return null;
-        return lending.getBorrower().getEmail();
+
+        if (lending.getBorrower() == null) {
+            return null;
+        }
+    
+        return smartschoolService
+                .getDisplayName(lending.getBorrower());
     }
 
     private Long getItemId(Lending lending) {
@@ -274,7 +281,7 @@ public class LendingService {
         String desc    = String.format("Uitgeleend tot %s.", lending.getReturnDate());
         String msgBody = String.format(
                 "Beste %s, het boek \"%s\" is uitgeleend tot %s. Met vriendelijke groeten, De bibliotheek GoSmartLib",
-                displayName(borrower),
+                smartschoolService.getDisplayName(borrower),
                 lending.getBook().getItem().getTitle(),
                 lending.getReturnDate());
 
@@ -290,7 +297,7 @@ public class LendingService {
         String desc    = String.format("Uitlening verlengd tot %s.", lending.getReturnDate());
         String msgBody = String.format(
                 "Beste %s, de uitlening van \"%s\" is verlengd tot %s. Met vriendelijke groeten, De bibliotheek GoSmartLib",
-                displayName(borrower),
+                smartschoolService.getDisplayName(borrower),
                 lending.getBook().getItem().getTitle(),
                 lending.getReturnDate());
 
@@ -312,14 +319,14 @@ public class LendingService {
             desc    = "Teruggebracht. Bedankt!";
             msgBody = String.format(
                     "Beste %s, bedankt. Het boek \"%s\" is op tijd teruggebracht. Met vriendelijke groeten, De bibliotheek GoSmartLib",
-                    displayName(borrower),
+                    smartschoolService.getDisplayName(borrower),
                     lending.getBook().getItem().getTitle());
         } else {
             title   = lending.getBook().getItem().getTitle();
             desc    = String.format("Te laat teruggebracht (uiterste datum %s).", lending.getReturnDate());
             msgBody = String.format(
                     "Beste %s, het boek \"%s\" is te laat teruggebracht. Uiterste datum was %s. Met vriendelijke groeten, De bibliotheek GoSmartLib",
-                    displayName(borrower),
+                    smartschoolService.getDisplayName(borrower),
                     lending.getBook().getItem().getTitle(),
                     lending.getReturnDate());
         }
@@ -328,12 +335,5 @@ public class LendingService {
                 borrower,
                 title, desc, null,
                 title, msgBody);
-    }
-
-    private String displayName(User user) {
-        if (user == null) return "Gebruiker";
-        return user.getFirstName() != null
-                ? user.getFirstName() + " " + user.getName()
-                : user.getName();
     }
 }
