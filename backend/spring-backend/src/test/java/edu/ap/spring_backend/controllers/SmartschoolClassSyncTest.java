@@ -91,7 +91,7 @@ class SmartschoolClassSyncTest extends BaseControllerTest {
         field.setAccessible(true);
         field.set(controller, mockRestTemplate);
 
-        Mockito.lenient().when(jwtService.generateToken(any())).thenReturn("fake-jwt");
+        Mockito.lenient().when(jwtService.generateToken(any(), "test", "user")).thenReturn("fake-jwt");
 
         defaultSchool = new School();
         defaultSchool.setId(1L);

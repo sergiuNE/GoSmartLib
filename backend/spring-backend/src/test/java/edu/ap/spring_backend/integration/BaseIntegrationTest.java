@@ -50,8 +50,6 @@ public abstract class BaseIntegrationTest {
 
     protected User createUser(String email, Role role, School school) {
         User user = new User();
-        user.setName("Test");
-        user.setFirstName("User");
         user.setEmail(email);
         user.setPassword("{noop}password");
         user.setRole(role);
@@ -76,6 +74,6 @@ public abstract class BaseIntegrationTest {
     }
 
     protected String jwtFor(User user) {
-        return "Bearer " + jwtService.generateToken(user);
+        return "Bearer " + jwtService.generateToken(user, "Test", "User");
     }
 }

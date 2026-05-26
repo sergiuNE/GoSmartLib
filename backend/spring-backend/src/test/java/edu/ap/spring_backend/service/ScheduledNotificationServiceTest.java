@@ -119,8 +119,6 @@ class ScheduledNotificationServiceTest {
         User teacher = new User();
         teacher.setRole(Role.LEERKRACHT);
         teacher.setSmartschoolUsername("marie.janssen");
-        teacher.setName("Janssen");
-        teacher.setFirstName("Marie");
         Lending lending = buildLending(returnDate, teacher);
 
         when(lendingRepository.findByReturnedFalse()).thenReturn(List.of(lending));
@@ -279,8 +277,6 @@ class ScheduledNotificationServiceTest {
         user.setRole(Role.LEERLING);
         user.setSmartschoolUsername(username);
         user.setEmail(username + "@school.be");
-        user.setName(username.split("\\.")[1]);
-        user.setFirstName(username.split("\\.")[0]);
         return user;
     }
 }

@@ -12,9 +12,6 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
-    @Column(name = "smartschool_access_token", columnDefinition = "TEXT")
-    private String smartschoolAccessToken;
-
     @Column(name = "smartschool_refresh_token_ss")
     private String smartschoolRefreshToken;
     
@@ -85,7 +82,6 @@ public class User {
     public School getSchool() { return school; }
     public String getSmartschoolUsername() { return smartschoolUsername; }
     public String getRefreshToken() { return refreshToken; }
-    public String getSmartschoolAccessToken() { return smartschoolAccessToken; }
     public List<Item> getFavoriteBooks() { return favoriteBooks; }
     public List<Item> getWishlistedBooks() { return wishlistedBooks; }
     public Integer getItemsBorrowed() { return itemsBorrowed; }
@@ -101,7 +97,6 @@ public class User {
     public void setSchool(School school) { this.school = school; }
     public void setSmartschoolUsername(String smartschoolUsername) { this.smartschoolUsername = smartschoolUsername; }
     public void setRefreshToken(String refreshToken) { this.refreshToken = refreshToken; }
-    public void setSmartschoolAccessToken(String smartschoolAccessToken) { this.smartschoolAccessToken = smartschoolAccessToken; }
     public void setFavoriteBooks(List<Item> favoriteBooks) { this.favoriteBooks = favoriteBooks; }
     public void setWishlistedBooks(List<Item> wishlistedBooks) { this.wishlistedBooks = wishlistedBooks; }
     public void setItemsBorrowed(Integer itemsBorrowed) { this.itemsBorrowed = itemsBorrowed; }

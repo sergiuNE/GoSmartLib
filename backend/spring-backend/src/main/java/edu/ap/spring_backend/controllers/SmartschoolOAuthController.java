@@ -256,8 +256,6 @@ public class SmartschoolOAuthController {
     }
 
     private void updateExistingUser(User user, SmartschoolUserInfo info, School defaultSchool, String incomingEmail, boolean hasIncomingEmail) {
-        user.setFirstName(info.getName());
-        user.setName(info.getSurname());
         maybeUpdateRole(user, info);
         maybeUpdateEmail(user, incomingEmail, hasIncomingEmail);
         assignDefaultSchoolIfMissing(user, defaultSchool);
