@@ -11,6 +11,12 @@ public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
+
+    @Column(name = "smartschool_access_token", columnDefinition = "TEXT")
+    private String smartschoolAccessToken;
+
+    @Column(name = "smartschool_refresh_token_ss")
+    private String smartschoolRefreshToken;
     
     @Column(unique = true, nullable = false, name = "email")
     private String email;
@@ -84,7 +90,9 @@ public class User {
     public List<Item> getWishlistedBooks() { return wishlistedBooks; }
     public Integer getItemsBorrowed() { return itemsBorrowed; }
     public LocalDateTime getDeletionRequestedAt() { return deletionRequestedAt; }
-    
+    public String getSmartschoolAccessToken() { return smartschoolAccessToken; }
+    public String getSmartschoolRefreshToken() { return smartschoolRefreshToken; }
+
     public void setEmail(String email) { this.email = email; }
     public void setPassword(String password) { this.password = password; }
     public void setRole(Role role) { this.role = role; }
@@ -97,4 +105,6 @@ public class User {
     public void setWishlistedBooks(List<Item> wishlistedBooks) { this.wishlistedBooks = wishlistedBooks; }
     public void setItemsBorrowed(Integer itemsBorrowed) { this.itemsBorrowed = itemsBorrowed; }
     public void setDeletionRequestedAt(LocalDateTime deletionRequestedAt) { this.deletionRequestedAt = deletionRequestedAt; }
+    public void setSmartschoolAccessToken(String t) { this.smartschoolAccessToken = t; }
+    public void setSmartschoolRefreshToken(String t) { this.smartschoolRefreshToken = t; }
 }
